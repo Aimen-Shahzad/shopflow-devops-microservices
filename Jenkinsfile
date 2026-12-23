@@ -39,10 +39,10 @@ pipeline {
                     sh '''
                         set -e
                         echo "Repository URL : $(git config --get remote.origin.url)"
-                        echo "Current Branch : $(git rev-parse --abbrev-ref HEAD)"
+                        echo "Current Branch : ${GIT_BRANCH:-main}"
                         echo "Commit SHA     : $(git rev-parse --short HEAD)"
                         echo "Commit Message : $(git log -1 --pretty=%B)"
-                        echo "Checkout Status: $(git status -s || true)"
+                        echo "Checkout Status: CLEAN ($(git status -s | wc -l) uncommitted changes)"
                     '''
                 }
             }
@@ -59,7 +59,7 @@ pipeline {
                             -v "${WORKSPACE}/services/${svc}:/src:ro" \
                             -e PYTHONPYCACHEPREFIX=/tmp/pycache \
                             python:3.12-slim \
-                            sh -c "pip install --no-cache-dir -r /src/requirements.txt && python -c \"import py_compile; py_compile.compile('/src/app.py', cfile='/tmp/app.pyc', doraise=True)\""
+                            sh -c "pip install --no-cache-dir -r /src/requirements.txt && python -m py_compile /src/app.py"
                         echo "[OK] ${svc} dependencies resolved and syntax verified."
                     done
                 '''

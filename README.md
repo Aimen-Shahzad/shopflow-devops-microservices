@@ -17,6 +17,9 @@ ShopFlow is a four-microservice Python FastAPI platform (`user-service`, `produc
 - `scripts/` — Deployment (`deploy-monitoring.sh`) and cleanup (`cleanup.sh`) scripts.
 - `Jenkinsfile` — 8-stage declarative CI/CD pipeline with fail-fast gates.
 
+## CI/CD Webhook Integration
+GitHub Webhooks are delivered securely over HTTPS via a `smee.io` webhook relay (`smee-relay.service` on AWS EC2) with an HMAC-SHA256 webhook secret, forwarding push events to `http://127.0.0.1:8080/github-webhook/` while keeping EC2 port `8080` closed to external traffic.
+
 ## Quick Verification
 ```bash
 # Run unit tests in Docker

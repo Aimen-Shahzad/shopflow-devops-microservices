@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shopflow-config
+  namespace: shopflow
+data:
+  POSTGRES_DB: shopflow
+  POSTGRES_USER: shopflow
+  USER_SERVICE_URL: http://user-service:8001
+  PRODUCT_SERVICE_URL: http://product-service:8002
+  ORDER_SERVICE_URL: http://order-service:8003
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shopflow-db-secret
+  namespace: shopflow
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: shopflow-lab-db-pass
+  DATABASE_URL: postgresql://shopflow:shopflow-lab-db-pass@postgres-service:5432/shopflow
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: shopflow
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: shopflow-config
+            - secretRef:
+                name: shopflow-db-secret
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 384Mi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "shopflow", "-d", "shopflow"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "shopflow", "-d", "shopflow"]
+            initialDelaySeconds: 15
+            periodSeconds: 15
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: shopflow
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP

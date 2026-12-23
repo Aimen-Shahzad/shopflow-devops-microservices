@@ -1,0 +1,32 @@
+# Secrets & Credentials (NEVER commit)
+*.pem
+*.key
+*.crt
+*.p12
+.env
+.env.*
+secrets/
+credentials/
+*token*
+*secret*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Test outputs / artifacts
+test-results/
+screenshots/
+*.log

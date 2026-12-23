@@ -197,7 +197,7 @@ pipeline {
                 echo "=== Stage 7: Verifying Prometheus & Grafana Monitoring Stack ==="
                 sh '''
                     set -e
-                    if helm status monitoring -n monitoring >/dev/null 2>&1; then
+                    if helm status prometheus -n monitoring >/dev/null 2>&1; then
                         kubectl apply -f monitoring/shopflow-servicemonitor.yaml
                         kubectl get pods,svc -n monitoring
                     else

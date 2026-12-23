@@ -19,7 +19,8 @@ kubectl delete -f k8s/00-namespace.yaml --ignore-not-found=true
 
 echo "=== 2. Removing Prometheus & Grafana monitoring resources ==="
 kubectl delete -f monitoring/shopflow-servicemonitor.yaml --ignore-not-found=true
-helm uninstall monitoring -n monitoring 2>/dev/null || true
+kubectl delete configmap shopflow-grafana-dashboard -n monitoring --ignore-not-found=true
+helm uninstall prometheus -n monitoring 2>/dev/null || true
 kubectl delete namespace monitoring --ignore-not-found=true
 
 echo "=== 3. Stopping and removing ShopFlow CI/application Docker containers ==="

@@ -7,7 +7,7 @@ helm repo update
 
 echo "=== Installing / Upgrading kube-prometheus-stack ==="
 kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
-helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+helm upgrade --install prometheus prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   -f monitoring/prometheus-values.yaml \
   --wait --timeout 5m

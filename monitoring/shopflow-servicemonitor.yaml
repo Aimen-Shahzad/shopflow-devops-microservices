@@ -4,7 +4,7 @@ metadata:
   name: shopflow-microservices-monitor
   namespace: monitoring
   labels:
-    release: monitoring
+    release: prometheus
 spec:
   namespaceSelector:
     matchNames:

@@ -57,8 +57,9 @@ pipeline {
                         echo "--- Validating & installing dependencies for ${svc} inside Docker build agent ---"
                         docker run --rm \
                             -v "${WORKSPACE}/services/${svc}:/src:ro" \
+                            -e PYTHONPYCACHEPREFIX=/tmp/pycache \
                             python:3.12-slim \
-                            sh -c "pip install --no-cache-dir -r /src/requirements.txt && python -m py_compile /src/app.py"
+                            sh -c "pip install --no-cache-dir -r /src/requirements.txt && python -c \"import py_compile; py_compile.compile('/src/app.py', cfile='/tmp/app.pyc', doraise=True)\""
                         echo "[OK] ${svc} dependencies resolved and syntax verified."
                     done
                 '''
